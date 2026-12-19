@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""PhoneUse Public API の最小サンプル(標準ライブラリだけ)。
+"""Minimal PhoneUse Public API sample (standard library only).
 
-使い方:
-  export PHONEUSE_API_KEY=puk_...        # 管理者からもらったAPIキー
-  export PHONEUSE_DEVICE_ID=dev_...      # ペアリング後にアプリ/管理者から聞く端末ID
+Usage:
+  export PHONEUSE_API_KEY=puk_...
+  export PHONEUSE_DEVICE_ID=dev_...   # device ID from the app/administrator after pairing
   python3 example.py
 """
 import json, os, sys, urllib.request
@@ -12,7 +12,7 @@ BASE = os.environ.get("PHONEUSE_BASE", "https://phoneuse-relay.pages.dev")
 KEY = os.environ.get("PHONEUSE_API_KEY", "")
 DEVICE = os.environ.get("PHONEUSE_DEVICE_ID", "")
 if not KEY or not DEVICE:
-    sys.exit("PHONEUSE_API_KEY と PHONEUSE_DEVICE_ID を設定してください")
+    sys.exit("Set PHONEUSE_API_KEY and PHONEUSE_DEVICE_ID")
 
 def call(method, path, body=None):
     req = urllib.request.Request(
@@ -24,18 +24,18 @@ def call(method, path, body=None):
     with urllib.request.urlopen(req, timeout=100) as r:
         return json.loads(r.read().decode())
 
-# 自分の端末一覧
+# List your own devices
 print(call("GET", "/api/v1/me"))
 
-# スマホの状態を聞く(結果まで待つ)
+# Ask for the phone status (waits for the result)
 print(call("POST", f"/api/v1/devices/{DEVICE}/execute",
            {"method": "GET", "path": "/health"}))
 
-# 画面の文字を読む
+# Read the screen text
 print(call("POST", f"/api/v1/devices/{DEVICE}/execute",
            {"method": "GET", "path": "/screen?compact=1"}))
 
-# 文字で探してタップする例(scope=command が必要)
+# Example: find text and tap it (requires the command scope)
 # print(call("POST", f"/api/v1/devices/{DEVICE}/execute",
 #            {"method": "POST", "path": "/click_text",
-#             "body": {"text": "設定"}}))
+#             "body": {"text": "Settings"}}))
