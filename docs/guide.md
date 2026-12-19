@@ -1,101 +1,105 @@
-# PhoneUse Public API 使い方ガイド(初心者向け)
+# PhoneUse Public API Guide (for beginners)
 
-自分のAndroidスマホを、プログラムやAIエージェントから操作できるAPIです。
+This API lets programs and AI agents operate your own Android phone.
 
-## 全体の流れ
+## How it works
 
 ```
-あなた ──APIキー──▶ 中継サーバー ──命令──▶ あなたのスマホ(PhoneUseアプリ)
-あなた ◀──結果──── 中継サーバー ◀──結果── あなたのスマホ
+You --API key--> Relay server --command--> Your phone (PhoneUse app)
+You <--result--- Relay server <--result--- Your phone
 ```
 
-スマホは自宅のWi-Fiでもモバイル回線でも大丈夫です。ポート開放は不要です。
+Your phone can be on home Wi-Fi or mobile data. No port forwarding is needed.
 
-## 1. 管理者からもらうもの
+## 1. What you get from the administrator
 
-- **ペアリングコード**(`PU-XXXXXX-XXXXXX`):一度だけ使える、期限付きのコード
-- **APIキー**(`puk_...`):プログラムから使う鍵。人に見せないでください
+- **Pairing code** (`PU-XXXXXX-XXXXXX`): a single-use, time-limited code
+- **API key** (`puk_...`): the key your program uses. Never show it to anyone
 
-まだ無い場合は、運営者に「利用者登録とペアリングコードとAPIキーをください」と頼んでください。
+If you do not have these yet, ask the operator for user registration,
+a pairing code, and an API key.
 
-## 2. スマホを接続する(ペアリング)
+## 2. Connect your phone (pairing)
 
-1. PhoneUseアプリをスマホに入れる
-2. アプリの「設定」→「通信・更新」→「ペアリングコードで接続する」
-3. コードを入力する。「接続しました。端末ID: dev_...」と出たら成功
-4. その **端末ID(`dev_...`)** を控える
-5. アプリで権限を許可し、「サーバー開始」を押す(画面は点けたままが確実)
+1. Install the PhoneUse app on your phone
+2. In the app, go to Settings -> "Network & updates" -> "Connect with a pairing code"
+3. Enter the code. Success looks like "Connected. Device ID: dev_..."
+4. Note that **device ID (`dev_...`)**
+5. Grant the app permissions and press "Start server"
+   (keeping the screen on is the most reliable)
 
-## 3. APIを呼ぶ
+## 3. Call the API
 
 ```bash
 export PHONEUSE_API_KEY=puk_...
 export PHONEUSE_DEVICE_ID=dev_...
 
-# 自分の端末一覧
+# List your own devices
 curl -H "Authorization: Bearer $PHONEUSE_API_KEY" \
   https://phoneuse-relay.pages.dev/api/v1/me
 
-# スマホの状態を聞く(結果まで待つ)
+# Ask for the phone status (waits for the result)
 curl -X POST -H "Authorization: Bearer $PHONEUSE_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"method":"GET","path":"/health"}' \
   https://phoneuse-relay.pages.dev/api/v1/devices/$PHONEUSE_DEVICE_ID/execute
 ```
 
-Python / JavaScript のサンプルは `examples/` にあります。
+Python and JavaScript samples are in `examples/`.
 
-## よく使う命令(path)
+## Common commands (path)
 
-| path | method | 内容 |
+| path | method | Description |
 |---|---|---|
-| `/health` | GET | 状態確認(バッテリー等) |
-| `/screen?compact=1` | GET | 今の画面の文字・要素 |
-| `/screenshot?format=jpeg&scale=0.5` | GET | スクリーンショット |
-| `/click_text` | POST | 文字で探してタップ `{"text":"設定"}` |
-| `/tap` | POST | 座標タップ `{"x":500,"y":1000}` |
-| `/type` | POST | 文字入力 `{"text":"こんにちは"}` |
-| `/scroll` | POST | スクロール `{"direction":"down"}` |
-| `/global` | POST | 戻る/ホーム `{"action":"back"}` |
-| `/open_app` | POST | アプリ起動 `{"package":"com.android.settings"}` |
-| `/notifications` | GET | 通知一覧 |
-| `/apps` | GET | アプリ一覧 |
-| `/usage` | GET | アプリ使用時間 |
-| `/location` | GET | 現在地(許可時) |
-| `/storage` | GET | ストレージ容量 |
-| `/batch` | POST | 複数操作をまとめて実行 |
+| `/health` | GET | Status check (battery, etc.) |
+| `/screen?compact=1` | GET | Current screen text and elements |
+| `/screenshot?format=jpeg&scale=0.5` | GET | Screenshot |
+| `/click_text` | POST | Find text and tap it `{"text":"Settings"}` |
+| `/tap` | POST | Tap coordinates `{"x":500,"y":1000}` |
+| `/type` | POST | Type text `{"text":"Hello"}` |
+| `/scroll` | POST | Scroll `{"direction":"down"}` |
+| `/global` | POST | Back / home `{"action":"back"}` |
+| `/open_app` | POST | Launch an app `{"package":"com.android.settings"}` |
+| `/notifications` | GET | Notification list |
+| `/apps` | GET | App list |
+| `/usage` | GET | App usage time |
+| `/location` | GET | Current location (when permitted) |
+| `/storage` | GET | Storage capacity |
+| `/batch` | POST | Run several operations together |
 
-全機能は161種類あります。詳しくは仕様書 `openapi.json` と、MCPの `tools/list` を見てください。
+There are 161 features in total. See the specification `openapi.json`
+and the MCP `tools/list` for the full set.
 
-## 権限(scope)
+## Scopes
 
-- `read`:読むだけ(GET)
-- `command`:タップ・入力などの操作もできる
-- `mcp`:MCP接続(Claude / ChatGPT / Gemini / DeepSeek DSH / Antigravity など)
+- `read`: read only (GET)
+- `command`: can also tap, type, and operate the phone
+- `mcp`: MCP connection (Claude / ChatGPT / Gemini / DeepSeek DSH / Antigravity, etc.)
 
-## AIエージェントから使う(MCP)
+## Using it from an AI agent (MCP)
 
-MCP対応のAIには、このURLとAPIキーを登録します。
+Register this URL and your API key with an MCP-capable AI.
 
 ```
 URL: https://phoneuse-relay.pages.dev/api/v1/mcp?device_id=dev_...
-ヘッダー: Authorization: Bearer puk_...
+Header: Authorization: Bearer <your-api-key>
 ```
 
-## 安全の仕組み
+## Safety
 
-- APIキーは利用者ごとに発行され、いつでも失効できます
-- 自分の端末以外には命令できません(他人の端末は404)
-- 「支払・購入・削除・送信」などのボタンは、`confirm: true` が無いと止まります
-- パスワード欄には入力しません
-- 利用上限(既定:60回/分、5000回/日)を超えると `429` が返ります
-- 利用記録には命令の種類だけが残り、本文・結果・鍵は記録されません
+- API keys are issued per user and can be revoked at any time
+- You can only command your own devices (someone else's device returns 404)
+- Buttons such as "pay / buy / delete / send" stop unless `confirm: true` is given
+- The app never types into password fields
+- Exceeding the rate limit (60/minute, 5,000/day by default) returns `429`
+- Usage records keep only the command type; bodies, results, and keys are not recorded
 
-## うまくいかないとき
+## Troubleshooting
 
-- `401 unauthorized`:APIキーが違う/失効している
-- `403 insufficient_scope`:権限不足(操作には `command` が必要)
-- `404 device_not_found`:端末IDが違う、または他人の端末
-- `409 device_busy`:前の命令が実行中。少し待つ
-- `429 rate_limited`:上限超過。`Retry-After` 秒待つ
-- 結果が来ない:スマホで「サーバー開始」が押されているか、画面が点いているか確認
+- `401 unauthorized`: the API key is wrong or revoked
+- `403 insufficient_scope`: missing scope (operating needs `command`)
+- `404 device_not_found`: wrong device ID, or someone else's device
+- `409 device_busy`: a previous command is still running. Wait a moment
+- `429 rate_limited`: rate limit exceeded. Wait `Retry-After` seconds
+- No result arrives: check that "Start server" is pressed on the phone
+  and the screen is on
