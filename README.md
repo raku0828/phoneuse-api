@@ -1,107 +1,117 @@
-# PhoneUse — AIエージェントがあなたのAndroidスマホを操作する
+# PhoneUse — Let an AI agent operate your Android phone
 
-**PhoneUse** は、AIエージェントやプログラムから、自分のAndroidスマホを
-安全に操作できるようにするアプリ＋中継サーバー＋公開APIです。
+**PhoneUse** is an Android app, a relay server, and a public API that let
+AI agents and programs safely operate your own Android phone.
 
-「画面を見て、アプリを操作して」「写真を整理して」「通知を確認して」——
-そんな頼みごとを、AIエージェントがあなたのスマホで実行できます。
+"Look at the screen and use this app", "Organize my photos", "Check my
+notifications" — an AI agent can carry out requests like these on your phone.
 
 ```
-┌──────────────┐   APIキー    ┌──────────────┐   命令    ┌──────────────┐
-│ AIエージェント │ ──────────▶ │ 中継サーバー  │ ────────▶ │ あなたのスマホ │
-│ / プログラム   │ ◀────────── │ (Cloudflare) │ ◀──────── │ PhoneUseアプリ│
-└──────────────┘    結果      └──────────────┘   結果    └──────────────┘
-        ポート開放なし・自宅Wi-Fiでもモバイル回線でもOK
++--------------+   API key    +--------------+   command   +--------------+
+| AI agent     | -----------> | Relay server | ----------> | Your phone   |
+| / program    | <----------- | (Cloudflare) | <---------- | PhoneUse app |
++--------------+    result    +--------------+   result    +--------------+
+        No port forwarding. Works on home Wi-Fi and mobile data.
 ```
 
-## できること(全161機能)
+## What it can do (161 features)
 
-### 画面操作
-- 画面の文字・要素の取得、スクリーンショット
-- タップ、文字で探してタップ、スワイプ、スクロール、文字入力
-- 戻る・ホーム・通知パネル、アプリ起動、一括操作(バッチ)
+### Screen control
+- Read screen text and elements, take screenshots
+- Tap, tap by text, swipe, scroll, type text
+- Back, home, notification panel, launch apps, batch operations
 
-### ファイル・整理
-- 写真・動画・スクリーンショット・ドキュメント・ダウンロードの年月/種類別整理
-- ファイル検索、一覧、移動、コピー、名前変更、圧縮・解凍、ゴミ箱
-- 重複判定、大きいファイル検出、領収書OCR名前付け、場所別整理
+### Files and organizing
+- Organize photos, videos, screenshots, documents, and downloads by year/month or type
+- Search, list, move, copy, rename, compress/extract, trash
+- Duplicate detection, large-file detection, receipt OCR naming, organize by place
 
-### スマホ情報
-- アプリ一覧・使用時間・容量、通知、連絡先、カレンダー、位置情報
-- SMS・通話履歴、クリップボード、Wi-Fi/Bluetooth、センサー
-- バッテリー詳細(健康状態・充放電回数・容量%)、端末検査レポート
+### Phone information
+- App list, usage time, storage, notifications, contacts, calendar, location
+- SMS, call history, clipboard, Wi-Fi/Bluetooth, sensors
+- Battery details (health, charge cycles, capacity %) and device inspection reports
 
-### 認識・AI
-- 日本語OCR、画像ラベリング、顔の数・位置(人物特定はしません)
-- QR・バーコード読み取り、音声文字起こし、書類種類判定、翻訳
+### Recognition and AI
+- Japanese OCR, image labeling, face count and position (no person identification)
+- QR/barcode reading, speech transcription, document type classification, translation
 
-### 自動化・安全
-- 定期・条件実行、作業の取り消し(undo)、自動バックアップ、操作履歴
-- 「支払・購入・削除・送信」ボタンは確認なしでは止まる
-- パスワード欄には入力しない。システム・鍵ファイルには触れない
-- 許可は項目ごとにオン/オフ。オフにしたものは読めない
+### Automation and safety
+- Scheduled and conditional runs, undo, automatic backup, operation history
+- "Pay / buy / delete / send" buttons stop unless confirmed
+- Never types into password fields. Never touches system or key files
+- Permissions can be switched on/off per item. Disabled items cannot be read
 
-## 対応AIエージェント
+## Supported AI agents
 
-MCP(Model Context Protocol)対応のAIなら、そのまま接続できます。
+Any MCP (Model Context Protocol) capable AI can connect directly.
 
-| AI | 接続方法 |
+| AI | How to connect |
 |---|---|
 | Muse / Claude Code / Claude Desktop | MCP |
-| ChatGPT | MCP(コネクタ) |
+| ChatGPT | MCP (connector) |
 | Gemini / Gemini CLI | MCP |
-| DeepSeek(DSH / DeepSeek Harness) | MCP(cordis.patch.yml) |
-| Google Antigravity | MCP(mcp_config.json) |
-| Kimi / Grok / Cue など | コード実行・API経由 |
-| 自分のプログラム | 公開API(REST) / MCP |
+| DeepSeek (DSH / DeepSeek Harness) | MCP (cordis.patch.yml) |
+| Google Antigravity | MCP (mcp_config.json) |
+| Kimi / Grok / Cue and others | Code execution or API |
+| Your own program | Public API (REST) / MCP |
 
-## クイックスタート(利用者)
+## Quick start (users)
 
-1. 管理者から**ペアリングコード**と**APIキー**をもらう
-2. PhoneUseアプリを入れて、設定 →「ペアリングコードで接続する」でコードを入力
-3. 端末ID(`dev_...`)を控えて、「サーバー開始」を押す
-4. APIを呼ぶ:
+1. Get a **pairing code** and an **API key** from the administrator
+2. Install the PhoneUse app and enter the code under Settings -> "Connect with a pairing code"
+3. Note your device ID (`dev_...`) and press "Start server"
+4. Call the API:
 
 ```bash
-curl -X POST -H "Authorization: Bearer puk_..." \
+curl -X POST -H "Authorization: Bearer <your-api-key>" \
   -H "Content-Type: application/json" \
   -d '{"method":"GET","path":"/health"}' \
   https://phoneuse-relay.pages.dev/api/v1/devices/dev_.../execute
 ```
 
-詳しくは [docs/guide.md](docs/guide.md) と仕様書 [openapi.json](openapi.json) を見てください。
-Python / JavaScript のサンプルは [examples/](examples/) にあります。
+See [docs/guide.md](docs/guide.md) and the specification
+[openapi.json](openapi.json) for details.
+Python and JavaScript samples are in [examples/](examples/).
 
-## 公開APIの安全設計
+## Public API security design
 
-- **利用者ごとに鍵を発行・失効**。鍵はハッシュだけを保存し、発行時に一度だけ表示
-- **スマホとAPIキーを分離**:スマホ用トークン(`pud_...`)とAPIキー(`puk_...`)は別物
-- **所有者確認**:自分の端末以外には命令できない(他人の端末は404)
-- **権限(scope)**:`read`(読むだけ)/ `command`(操作)/ `mcp`
-- **利用上限**:既定60回/分・5000回/日。超えると `429` + `Retry-After`
-- **利用記録**:命令の種類だけを90日記録。本文・結果・鍵は記録しない
-- **ペアリングコード**:一度だけ・期限付き・総当たり防止(1時間10回まで)
+- **Per-user keys, issued and revoked individually.** Only a hash is stored;
+  the key is shown once at issuance
+- **Phone and API key are separate:** the device token (`pud_...`) and the
+  API key (`puk_...`) are different things
+- **Ownership checks:** you can only command your own devices
+  (someone else's device returns 404)
+- **Scopes:** `read` (read only) / `command` (operate) / `mcp`
+- **Rate limits:** 60 requests/minute and 5,000/day by default.
+  Exceeding them returns `429` with `Retry-After`
+- **Usage records:** only the command type is kept for 90 days.
+  Bodies, results, and keys are never recorded
+- **Pairing codes:** single-use, time-limited, brute-force protected
+  (10 attempts per hour)
 
-## 運営者向け(管理者)
+## For operators (administrators)
 
-利用者の登録・コード発行・キー発行・失効・利用記録の確認ができます。
-管理用CLIと手順は [docs/admin.md](docs/admin.md) を見てください。
+You can register users and issue/revoke pairing codes and API keys, and
+review usage records. See [docs/admin.md](docs/admin.md) for the admin CLI
+and procedures.
 
-## 互換性
+## Compatibility
 
-- Android 8.0(API 26)以降
-- Samsung / Pixel / Xiaomi / Sony / Sharp / OPPO / OnePlus など主要メーカー対応
-  (メーカー別の電池・自動起動設定の案内つき)
-- 日本語・英語・中国語表示、ダークモード、タブレット対応
+- Android 8.0 (API 26) and later
+- Major makers: Samsung / Pixel / Xiaomi / Sony / Sharp / OPPO / OnePlus
+  (with per-maker battery and auto-start guidance)
+- Japanese, English, and Chinese UI; dark mode; tablet support
 
-## 正直な制限
+## Honest limitations
 
-- 画面録画・アプリのインストール/削除・権限変更は、Androidの仕様で
-  スマホ側の確認タップが必要です(完全自動にはできません)
-- IMEI取得、ウイルス感染の確定判定、バッテリー劣化率の公式値は
-  通常アプリでは取得できません
-- サーバーが止まっている/画面が消えている間は、反応が遅れるか届きません
+- Screen recording, app install/uninstall, and permission changes require a
+  confirmation tap on the phone due to Android rules (cannot be fully automated)
+- IMEI, definitive virus detection, and the official battery degradation
+  rate cannot be obtained by a normal app
+- While the server is stopped or the screen is off, responses may be
+  delayed or not arrive
 
-## このリポジトリについて
+## About this repository
 
-公開APIの仕様書・使い方・サンプルコードです。秘密値は含まれていません。
+This is the public API specification, guide, and sample code.
+It contains no secrets.

@@ -1,7 +1,9 @@
 # Security
 
-- APIキー(`puk_...`)、端末トークン(`pud_...`)、ペアリングコード、
-  マスター合言葉は、人に見せたり、公開リポジトリに入れたりしないでください。
-- 鍵が漏れたら、管理者に失効(revoke)を頼んで再発行してください。
-- サンプルコードの鍵はすべてダミーです。環境変数から読む形にしてください。
-- 脆弱性を見つけたら、公開せず運営者に連絡してください。
+- Never show your API key (`puk_...`), device token (`pud_...`),
+  pairing code, or the master secret to anyone, and never put them in a
+  public repository.
+- If a key leaks, ask the administrator to revoke it and issue a new one.
+- All keys in the sample code are dummies. Read real keys from
+  environment variables.
+- If you find a vulnerability, do not publish it; contact the operator.

@@ -3,7 +3,7 @@
   "info": {
     "title": "PhoneUse Public API",
     "version": "1.0.0",
-    "description": "自分のAndroidスマホを、APIキーで安全に操作するためのAPI。利用者は管理者からペアリングコードとAPIキーをもらい、アプリでペアリングしてから使う。危険なボタン(支払・購入・削除・送信)は confirm:true 無しでは止まる。"
+    "description": "An API for safely operating your own Android phone with an API key. Users receive a pairing code and an API key from the administrator and pair in the app before use. Dangerous buttons (pay / buy / delete / send) stop unless confirm:true is given."
   },
   "servers": [
     {
@@ -21,18 +21,18 @@
       "apiKey": {
         "type": "http",
         "scheme": "bearer",
-        "description": "APIキー puk_... (Authorization: Bearer <key> または x-api-key ヘッダー)"
+        "description": "API key puk_... (Authorization: Bearer <key> or the x-api-key header)"
       },
       "deviceToken": {
         "type": "http",
         "scheme": "bearer",
-        "description": "スマホ用トークン pud_... (アプリが使う)"
+        "description": "Device token pud_... (used by the app)"
       },
       "adminSecret": {
         "type": "apiKey",
         "in": "header",
         "name": "x-relay-secret",
-        "description": "管理者だけが使うマスター合言葉"
+        "description": "Master secret used only by administrators"
       }
     },
     "schemas": {
@@ -64,11 +64,11 @@
           "path": {
             "type": "string",
             "example": "/health",
-            "description": "スマホ内APIのパス。例 /health /screen?compact=1 /tap"
+            "description": "Path of the on-phone API. Examples: /health /screen?compact=1 /tap"
           },
           "body": {
             "type": "object",
-            "description": "POST時の本文。危険操作は confirm:true が必要な場合がある"
+            "description": "Request body for POST. Dangerous operations may require confirm:true"
           },
           "timeout_sec": {
             "type": "number",
@@ -111,7 +111,7 @@
   "paths": {
     "/api/v1/pair": {
       "post": {
-        "summary": "ペアリングコードでスマホを登録する(アプリ用)",
+        "summary": "Register a phone with a pairing code (for the app)",
         "security": [],
         "requestBody": {
           "required": true,
@@ -137,7 +137,7 @@
         },
         "responses": {
           "201": {
-            "description": "device_id と device_token(一回だけ表示)",
+            "description": "device_id and device_token (shown once)",
             "content": {
               "application/json": {
                 "schema": {
@@ -147,7 +147,7 @@
             }
           },
           "401": {
-            "description": "コードが無効/期限切れ/使用済み",
+            "description": "Code is invalid, expired, or already used",
             "content": {
               "application/json": {
                 "schema": {
@@ -165,7 +165,7 @@
             }
           },
           "429": {
-            "description": "試行回数上限",
+            "description": "Attempt limit reached",
             "content": {
               "application/json": {
                 "schema": {
@@ -187,7 +187,7 @@
     },
     "/api/v1/me": {
       "get": {
-        "summary": "自分の情報と端末一覧",
+        "summary": "Your account info and device list",
         "responses": {
           "200": {
             "description": "user_id, scopes, devices",
@@ -200,7 +200,7 @@
             }
           },
           "401": {
-            "description": "認証失敗",
+            "description": "Authentication failed",
             "content": {
               "application/json": {
                 "schema": {
@@ -218,7 +218,7 @@
             }
           },
           "429": {
-            "description": "レート制限",
+            "description": "Rate limited",
             "content": {
               "application/json": {
                 "schema": {
@@ -240,7 +240,7 @@
     },
     "/api/v1/devices/{device_id}/commands": {
       "post": {
-        "summary": "命令を送る(非同期)",
+        "summary": "Send a command (asynchronous)",
         "parameters": [
           {
             "name": "device_id",
@@ -272,11 +272,11 @@
                   "path": {
                     "type": "string",
                     "example": "/health",
-                    "description": "スマホ内APIのパス。例 /health /screen?compact=1 /tap"
+                    "description": "Path of the on-phone API. Examples: /health /screen?compact=1 /tap"
                   },
                   "body": {
                     "type": "object",
-                    "description": "POST時の本文。危険操作は confirm:true が必要な場合がある"
+                    "description": "Request body for POST. Dangerous operations may require confirm:true"
                   },
                   "timeout_sec": {
                     "type": "number",
@@ -291,7 +291,7 @@
         },
         "responses": {
           "202": {
-            "description": "queued。request_idで結果を確認",
+            "description": "Queued. Check the result with request_id",
             "content": {
               "application/json": {
                 "schema": {
@@ -301,7 +301,7 @@
             }
           },
           "403": {
-            "description": "権限(scope)不足",
+            "description": "Insufficient scope",
             "content": {
               "application/json": {
                 "schema": {
@@ -319,7 +319,7 @@
             }
           },
           "404": {
-            "description": "端末が無い/他人の端末",
+            "description": "Device not found or belongs to another user",
             "content": {
               "application/json": {
                 "schema": {
@@ -337,7 +337,7 @@
             }
           },
           "409": {
-            "description": "実行中(device_busy)",
+            "description": "Device busy (device_busy)",
             "content": {
               "application/json": {
                 "schema": {
@@ -355,7 +355,7 @@
             }
           },
           "429": {
-            "description": "レート制限",
+            "description": "Rate limited",
             "content": {
               "application/json": {
                 "schema": {
@@ -377,7 +377,7 @@
     },
     "/api/v1/devices/{device_id}/commands/{request_id}": {
       "get": {
-        "summary": "命令の結果を確認",
+        "summary": "Check a command result",
         "parameters": [
           {
             "name": "device_id",
@@ -398,7 +398,7 @@
         ],
         "responses": {
           "200": {
-            "description": "完了/エラー/取消/期限切れ",
+            "description": "Completed / error / cancelled / expired",
             "content": {
               "application/json": {
                 "schema": {
@@ -408,7 +408,7 @@
             }
           },
           "202": {
-            "description": "まだ実行中",
+            "description": "Still running",
             "content": {
               "application/json": {
                 "schema": {
@@ -418,7 +418,7 @@
             }
           },
           "404": {
-            "description": "見つからない",
+            "description": "Not found",
             "content": {
               "application/json": {
                 "schema": {
@@ -438,7 +438,7 @@
         }
       },
       "delete": {
-        "summary": "未実行の命令を取り消す",
+        "summary": "Cancel a command that has not run yet",
         "parameters": [
           {
             "name": "device_id",
@@ -473,7 +473,7 @@
     },
     "/api/v1/devices/{device_id}/execute": {
       "post": {
-        "summary": "命令を送って結果まで待つ(最大90秒、終わらなければ202)",
+        "summary": "Send a command and wait for the result (up to 90 seconds, otherwise 202)",
         "parameters": [
           {
             "name": "device_id",
@@ -505,11 +505,11 @@
                   "path": {
                     "type": "string",
                     "example": "/health",
-                    "description": "スマホ内APIのパス。例 /health /screen?compact=1 /tap"
+                    "description": "Path of the on-phone API. Examples: /health /screen?compact=1 /tap"
                   },
                   "body": {
                     "type": "object",
-                    "description": "POST時の本文。危険操作は confirm:true が必要な場合がある"
+                    "description": "Request body for POST. Dangerous operations may require confirm:true"
                   },
                   "timeout_sec": {
                     "type": "number",
@@ -524,7 +524,7 @@
         },
         "responses": {
           "200": {
-            "description": "結果",
+            "description": "Result",
             "content": {
               "application/json": {
                 "schema": {
@@ -534,7 +534,7 @@
             }
           },
           "202": {
-            "description": "まだ実行中",
+            "description": "Still running",
             "content": {
               "application/json": {
                 "schema": {
@@ -544,7 +544,7 @@
             }
           },
           "403": {
-            "description": "権限不足",
+            "description": "Insufficient scope",
             "content": {
               "application/json": {
                 "schema": {
@@ -562,7 +562,7 @@
             }
           },
           "409": {
-            "description": "実行中",
+            "description": "Device busy",
             "content": {
               "application/json": {
                 "schema": {
@@ -584,7 +584,7 @@
     },
     "/api/v1/mcp": {
       "post": {
-        "summary": "MCP (Model Context Protocol) エンドポイント。?device_id=dev_... が必要。scope mcp または command",
+        "summary": "MCP (Model Context Protocol) endpoint. Requires ?device_id=dev_... and the mcp or command scope",
         "parameters": [
           {
             "name": "device_id",
@@ -612,7 +612,7 @@
         },
         "responses": {
           "200": {
-            "description": "JSON-RPC応答",
+            "description": "JSON-RPC response",
             "content": {
               "application/json": {
                 "schema": {
@@ -622,10 +622,10 @@
             }
           },
           "202": {
-            "description": "通知への応答"
+            "description": "Response to a notification"
           },
           "403": {
-            "description": "権限不足",
+            "description": "Insufficient scope",
             "content": {
               "application/json": {
                 "schema": {
@@ -647,7 +647,7 @@
     },
     "/api/v1/device/poll": {
       "get": {
-        "summary": "(アプリ用)命令を受け取る。wait秒まで待つ",
+        "summary": "(For the app) Receive a command. Waits up to wait seconds",
         "security": [
           {
             "deviceToken": []
@@ -665,7 +665,7 @@
         ],
         "responses": {
           "200": {
-            "description": "命令、または空 {}",
+            "description": "A command, or empty {}",
             "content": {
               "application/json": {
                 "schema": {
@@ -675,7 +675,7 @@
             }
           },
           "401": {
-            "description": "認証失敗",
+            "description": "Authentication failed",
             "content": {
               "application/json": {
                 "schema": {
@@ -697,7 +697,7 @@
     },
     "/api/v1/device/result": {
       "post": {
-        "summary": "(アプリ用)結果を返す",
+        "summary": "(For the app) Return a result",
         "security": [
           {
             "deviceToken": []
@@ -734,7 +734,7 @@
         }
       ],
       "get": {
-        "summary": "(管理者)利用者一覧",
+        "summary": "(Admin) List users",
         "responses": {
           "200": {
             "description": "users",
@@ -749,7 +749,7 @@
         }
       },
       "post": {
-        "summary": "(管理者)利用者を作る",
+        "summary": "(Admin) Create a user",
         "requestBody": {
           "content": {
             "application/json": {
@@ -780,7 +780,7 @@
     },
     "/api/v1/admin/pairing-codes": {
       "post": {
-        "summary": "(管理者)ペアリングコード発行(一回だけ表示・期限付き)",
+        "summary": "(Admin) Issue a pairing code (shown once, time-limited)",
         "security": [
           {
             "adminSecret": []
@@ -831,7 +831,7 @@
         }
       ],
       "get": {
-        "summary": "(管理者)APIキー一覧(鍵自体は出ない)",
+        "summary": "(Admin) List API keys (keys themselves are not shown)",
         "parameters": [
           {
             "name": "user_id",
@@ -855,7 +855,7 @@
         }
       },
       "post": {
-        "summary": "(管理者)APIキー発行(一回だけ表示)",
+        "summary": "(Admin) Issue an API key (shown once)",
         "requestBody": {
           "content": {
             "application/json": {
@@ -881,7 +881,7 @@
                         "mcp"
                       ]
                     },
-                    "description": "read=GETのみ command=操作も可 mcp=MCP"
+                    "description": "read = GET only, command = can operate, mcp = MCP"
                   },
                   "rate_per_min": {
                     "type": "number",
@@ -915,7 +915,7 @@
     },
     "/api/v1/admin/api-keys/revoke": {
       "post": {
-        "summary": "(管理者)APIキーを失効",
+        "summary": "(Admin) Revoke an API key",
         "security": [
           {
             "adminSecret": []
@@ -954,7 +954,7 @@
     },
     "/api/v1/admin/devices/revoke": {
       "post": {
-        "summary": "(管理者)端末を失効",
+        "summary": "(Admin) Revoke a device",
         "security": [
           {
             "adminSecret": []
@@ -993,7 +993,7 @@
     },
     "/api/v1/admin/users/disable": {
       "post": {
-        "summary": "(管理者)利用者を無効化/有効化",
+        "summary": "(Admin) Disable / enable a user",
         "security": [
           {
             "adminSecret": []
@@ -1036,7 +1036,7 @@
     },
     "/api/v1/admin/usage": {
       "get": {
-        "summary": "(管理者)利用記録(本文・結果・鍵は記録しない、90日保持)",
+        "summary": "(Admin) Usage records (bodies, results, and keys are not recorded; kept 90 days)",
         "security": [
           {
             "adminSecret": []
